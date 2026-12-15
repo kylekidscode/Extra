@@ -7,7 +7,7 @@
   "use strict";
 
   if (!Scratch.extensions.unsandboxed) {
-    throw new Error("YouTube Music API Player must run unsandboxed!");
+    throw new Error("YouTube Music Player must run unsandboxed!");
   }
 
   let apiKey = "";
@@ -80,11 +80,11 @@
 
   loadYouTubeIframeAPI();
 
-  class YouTubeMusicAPIPlayer {
+  class YouTubeMusicPlayer {
     getInfo() {
       return {
-        id: "ytMusicApiPlayer",
-        name: "YouTube Music API",
+        id: "ytMusicPlayer",
+        name: "YouTube Music",
         color1: "#FF0000",
         color2: "#CC0000",
         color3: "#990000",
@@ -405,5 +405,5 @@
     }
   }
 
-  Scratch.extensions.register(new YouTubeMusicAPIPlayer());
+  Scratch.extensions.register(new YouTubeMusicPlayer());
 })(Scratch);
