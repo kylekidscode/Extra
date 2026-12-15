@@ -1,6 +1,6 @@
 // Name: YouTube Music Player
 // ID: ytMusicApiPlayer
-// Description: Search and play YouTube songs using the YouTube Data API v3. Pairs with SharkPool's YouTube Operations.
+// Description: Search and play YouTube songs using the YouTube Data API v3. Pairs best with SharkPool's YouTube Operations extension.
 // License: MIT
 
 (function (Scratch) {
