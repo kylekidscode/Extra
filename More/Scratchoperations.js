@@ -1,48 +1,37 @@
 (function (Scratch) {
-  "use strict";
+  'use strict';
 
   if (!Scratch.extensions.unsandboxed) {
-    throw new Error("Scratch operations must be run unsandboxed.");
+    throw new Error('Scratch operations must be run unsandboxed.');
   }
 
-  const API_BASE = ["https://", "trampoline.turbowarp.org", "/api"].join("");
-  const PROJECT_CDN = ["https://", "projects.scratch.mit.edu"].join("");
-  const PFP_CDN = [
-    "https://",
-    "uploads.scratch.mit.edu",
-    "/get_image/user"
-  ].join("");
-  const THUMB_CDN = [
-    "https://",
-    "uploads.scratch.mit.edu",
-    "/get_image/project"
-  ].join("");
-  const EXAMPLE_PROJECT_URL = [
-    "https://",
-    "scratch.mit.edu",
-    "/projects/104/"
-  ].join("");
+  const EXTENSION_ID = 'scratchOperations';
+  const API_BASE = ['https://', 'trampoline.turbowarp.org', '/api'].join('');
+  const PROJECT_CDN = ['https://', 'projects.scratch.mit.edu'].join('');
+  const PFP_CDN = ['https://', 'uploads.scratch.mit.edu', '/get_image/user'].join('');
+  const THUMB_CDN = ['https://', 'uploads.scratch.mit.edu', '/get_image/project'].join('');
+  const EXAMPLE_PROJECT_URL = ['https://', 'scratch.mit.edu', '/projects/104/'].join('');
 
   const parseProjectId = (input) => {
-    const str = String(input || "").trim();
+    const str = String(input || '').trim();
     const match = str.match(/(?:projects\/)?(\d+)/);
-    return match ? match[1] : "";
+    return match ? match[1] : '';
   };
 
   const blobToDataURL = (blob) =>
     new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onloadend = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(new Error("Failed to read blob"));
+      reader.onloadend = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Failed to read blob'));
       reader.readAsDataURL(blob);
     });
 
   class ScratchOperations {
     constructor() {
-      this.lastProjectId = "";
-      this.lastProjectJson = "";
-      this.lastError = "";
-      this.corsProxy = "";
+      this.lastProjectId = '';
+      this.lastProjectJson = '';
+      this.lastError = '';
+      this.corsProxy = '';
     }
 
     buildUrl(url) {
@@ -52,8 +41,7 @@
 
     async request(url) {
       const target = this.buildUrl(url);
-      const fetcher =
-        typeof Scratch.fetch === "function" ? Scratch.fetch : fetch;
+      const fetcher = typeof Scratch.fetch === 'function' ? Scratch.fetch : fetch;
       const res = await fetcher(target);
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} for ${url}`);
@@ -73,16 +61,22 @@
 
     getInfo() {
       return {
-        id: "scratchOperations",
-        name: "Scratch operations",
-        color1: "#FF9900",
-        color2: "#E68A00",
-        color3: "#CC7A00",
+        id: EXTENSION_ID,
+        name: 'Scratch operations',
+        color1: '#FF9900',
+        color2: '#E68A00',
+        color3: '#CC7A00',
         blocks: [
           {
-            opcode: "extractProjectId",
+            blockType: Scratch.BlockType.BUTTON,
+            text: 'Remove extension',
+            func: 'removeThisExtension'
+          },
+          '---',
+          {
+            opcode: 'extractProjectId',
             blockType: Scratch.BlockType.REPORTER,
-            text: "extract project ID from [INPUT]",
+            text: 'extract project ID from [INPUT]',
             arguments: {
               INPUT: {
                 type: Scratch.ArgumentType.STRING,
@@ -91,98 +85,98 @@
             }
           },
           {
-            opcode: "fetchProjectAndStore",
+            opcode: 'fetchProjectAndStore',
             blockType: Scratch.BlockType.REPORTER,
-            text: "fetch project [INPUT] and return ID",
+            text: 'fetch project [INPUT] and return ID',
             arguments: {
               INPUT: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "104"
+                defaultValue: '104'
               }
             }
           },
           {
-            opcode: "loadProjectById",
+            opcode: 'loadProjectById',
             blockType: Scratch.BlockType.COMMAND,
-            text: "load project from ID [ID]",
+            text: 'load project from ID [ID]',
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "104"
+                defaultValue: '104'
               }
             }
           },
           {
-            opcode: "getLastProjectId",
+            opcode: 'getLastProjectId',
             blockType: Scratch.BlockType.REPORTER,
-            text: "last fetched project ID"
+            text: 'last fetched project ID'
           },
           {
-            opcode: "getProjectProperty",
+            opcode: 'getProjectProperty',
             blockType: Scratch.BlockType.REPORTER,
-            text: "project [ID] [PROP]",
+            text: 'project [ID] [PROP]',
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "104"
+                defaultValue: '104'
               },
               PROP: {
                 type: Scratch.ArgumentType.STRING,
-                menu: "projectProps"
+                menu: 'projectProps'
               }
             }
           },
-          "---",
+          '---',
           {
-            opcode: "profilePicToDataUrl",
+            opcode: 'profilePicToDataUrl',
             blockType: Scratch.BlockType.REPORTER,
-            text: "profile picture data URL of user [USER] size [SIZE]",
+            text: 'profile picture data URL of user [USER] size [SIZE]',
             arguments: {
               USER: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "griffpatch"
+                defaultValue: 'griffpatch'
               },
               SIZE: {
                 type: Scratch.ArgumentType.STRING,
-                menu: "pfpSizes"
+                menu: 'pfpSizes'
               }
             }
           },
           {
-            opcode: "projectThumbToDataUrl",
+            opcode: 'projectThumbToDataUrl',
             blockType: Scratch.BlockType.REPORTER,
-            text: "thumbnail data URL of project [ID]",
+            text: 'thumbnail data URL of project [ID]',
             arguments: {
               ID: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "104"
+                defaultValue: '104'
               }
             }
           },
-          "---",
+          '---',
           {
-            opcode: "getUserProperty",
+            opcode: 'getUserProperty',
             blockType: Scratch.BlockType.REPORTER,
-            text: "user [USER] [PROP]",
+            text: 'user [USER] [PROP]',
             arguments: {
               USER: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "griffpatch"
+                defaultValue: 'griffpatch'
               },
               PROP: {
                 type: Scratch.ArgumentType.STRING,
-                menu: "userProps"
+                menu: 'userProps'
               }
             }
           },
           {
-            opcode: "getUserProjectsJson",
+            opcode: 'getUserProjectsJson',
             blockType: Scratch.BlockType.REPORTER,
-            text: "shared project IDs of [USER] limit [LIMIT]",
+            text: 'shared project IDs of [USER] limit [LIMIT]',
             arguments: {
               USER: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "griffpatch"
+                defaultValue: 'griffpatch'
               },
               LIMIT: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -191,13 +185,13 @@
             }
           },
           {
-            opcode: "searchProjectsJson",
+            opcode: 'searchProjectsJson',
             blockType: Scratch.BlockType.REPORTER,
-            text: "search project IDs for [QUERY] limit [LIMIT]",
+            text: 'search project IDs for [QUERY] limit [LIMIT]',
             arguments: {
               QUERY: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "platformer"
+                defaultValue: 'platformer'
               },
               LIMIT: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -206,72 +200,98 @@
             }
           },
           {
-            opcode: "userExists",
+            opcode: 'userExists',
             blockType: Scratch.BlockType.BOOLEAN,
-            text: "user [USER] exists?",
+            text: 'user [USER] exists?',
             arguments: {
               USER: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: "griffpatch"
+                defaultValue: 'griffpatch'
               }
             }
           },
-          "---",
+          '---',
           {
-            opcode: "setCorsProxy",
+            opcode: 'setCorsProxy',
             blockType: Scratch.BlockType.COMMAND,
-            text: "set CORS proxy prefix to [PROXY]",
+            text: 'set CORS proxy prefix to [PROXY]',
             arguments: {
               PROXY: {
                 type: Scratch.ArgumentType.STRING,
-                defaultValue: ""
+                defaultValue: ''
               }
             }
           },
           {
-            opcode: "getLastError",
+            opcode: 'getLastError',
             blockType: Scratch.BlockType.REPORTER,
-            text: "last error"
+            text: 'last error'
           }
         ],
         menus: {
           projectProps: {
             acceptReporters: true,
             items: [
-              "title",
-              "author",
-              "description",
-              "instructions",
-              "views",
-              "loves",
-              "favorites",
-              "remixes",
-              "shared",
-              "token"
+              'title',
+              'author',
+              'description',
+              'instructions',
+              'views',
+              'loves',
+              'favorites',
+              'remixes',
+              'shared',
+              'token'
             ]
           },
           userProps: {
             acceptReporters: true,
             items: [
-              "id",
-              "username",
-              "bio",
-              "status",
-              "country",
-              "joined",
-              "scratchteam"
+              'id',
+              'username',
+              'bio',
+              'status',
+              'country',
+              'joined',
+              'scratchteam'
             ]
           },
           pfpSizes: {
             acceptReporters: true,
-            items: ["32x32", "50x50", "55x55", "60x60", "90x90"]
+            items: ['32x32', '50x50', '55x55', '60x60', '90x90']
           }
         }
       };
     }
 
+    removeThisExtension() {
+      const vm = Scratch.vm;
+      const extManager = vm && vm.extensionManager;
+      if (!vm || !extManager) return;
+
+      if (typeof extManager.removeExtension === 'function') {
+        extManager.removeExtension(EXTENSION_ID);
+        return;
+      }
+
+      if (typeof extManager.unloadExtension === 'function') {
+        extManager.unloadExtension(EXTENSION_ID);
+        return;
+      }
+
+      if (extManager._loadedExtensions && typeof extManager._loadedExtensions.delete === 'function') {
+        extManager._loadedExtensions.delete(EXTENSION_ID);
+      }
+      if (vm.runtime && typeof vm.runtime._removeExtensionPrimitive === 'function') {
+        vm.runtime._removeExtensionPrimitive(EXTENSION_ID);
+      }
+      if (vm.runtime && typeof vm.runtime.emitToolboxExtensionsUpdate === 'function') {
+        vm.runtime.emitToolboxExtensionsUpdate();
+      }
+    }
+
     setCorsProxy(args) {
-      this.corsProxy = String(args.PROXY || "").trim();
+      this.corsProxy = String(args.PROXY || '').trim();
     }
 
     extractProjectId(args) {
@@ -279,11 +299,11 @@
     }
 
     async fetchProjectAndStore(args) {
-      this.lastError = "";
+      this.lastError = '';
       const id = parseProjectId(args.INPUT);
       if (!id) {
-        this.lastError = "Invalid project ID or URL";
-        return "";
+        this.lastError = 'Invalid project ID or URL';
+        return '';
       }
 
       const meta = await this.fetchJson(`${API_BASE}/projects/${id}`);
@@ -291,7 +311,7 @@
         if (!this.lastError) {
           this.lastError = `Could not fetch metadata for project ${id}`;
         }
-        return "";
+        return '';
       }
 
       try {
@@ -303,20 +323,20 @@
         return id;
       } catch (err) {
         this.lastError = String(err.message || err);
-        return "";
+        return '';
       }
     }
 
     async loadProjectById(args) {
-      this.lastError = "";
+      this.lastError = '';
       const id = parseProjectId(args.ID);
       if (!id) {
-        this.lastError = "Invalid project ID";
+        this.lastError = 'Invalid project ID';
         return;
       }
 
       try {
-        let projectData = "";
+        let projectData = '';
         if (id === this.lastProjectId && this.lastProjectJson) {
           projectData = this.lastProjectJson;
         } else {
@@ -325,10 +345,10 @@
           projectData = this.lastProjectJson;
         }
 
-        if (Scratch.vm && typeof Scratch.vm.loadProject === "function") {
+        if (Scratch.vm && typeof Scratch.vm.loadProject === 'function') {
           await Scratch.vm.loadProject(projectData);
         } else {
-          this.lastError = "VM loadProject is unavailable in this environment";
+          this.lastError = 'VM loadProject is unavailable in this environment';
         }
       } catch (err) {
         this.lastError = String(err.message || err);
@@ -340,51 +360,50 @@
     }
 
     async getProjectProperty(args) {
-      this.lastError = "";
+      this.lastError = '';
       const id = parseProjectId(args.ID);
-      if (!id) return "";
+      if (!id) return '';
+
       const data = await this.fetchJson(`${API_BASE}/projects/${id}`);
-      if (!data) return "";
+      if (!data) return '';
 
       switch (String(args.PROP)) {
-        case "title":
-          return data.title ?? "";
-        case "author":
-          return data.author?.username ?? "";
-        case "description":
-          return data.description ?? "";
-        case "instructions":
-          return data.instructions ?? "";
-        case "views":
+        case 'title':
+          return data.title ?? '';
+        case 'author':
+          return data.author?.username ?? '';
+        case 'description':
+          return data.description ?? '';
+        case 'instructions':
+          return data.instructions ?? '';
+        case 'views':
           return data.stats?.views ?? 0;
-        case "loves":
+        case 'loves':
           return data.stats?.loves ?? 0;
-        case "favorites":
+        case 'favorites':
           return data.stats?.favorites ?? 0;
-        case "remixes":
+        case 'remixes':
           return data.stats?.remixes ?? 0;
-        case "shared":
-          return data.history?.shared ?? "";
-        case "token":
-          return data.project_token ?? "";
+        case 'shared':
+          return data.history?.shared ?? '';
+        case 'token':
+          return data.project_token ?? '';
         default:
-          return "";
+          return '';
       }
     }
 
     async profilePicToDataUrl(args) {
-      this.lastError = "";
-      const user = String(args.USER || "").trim();
-      const size = String(args.SIZE || "90x90").trim();
-      if (!user) return "";
+      this.lastError = '';
+      const user = String(args.USER || '').trim();
+      const size = String(args.SIZE || '90x90').trim();
+      if (!user) return '';
 
-      const profile = await this.fetchJson(
-        `${API_BASE}/users/${encodeURIComponent(user)}`
-      );
+      const profile = await this.fetchJson(`${API_BASE}/users/${encodeURIComponent(user)}`);
       const userId = profile?.id;
       if (!userId) {
         if (!this.lastError) this.lastError = `User not found: ${user}`;
-        return "";
+        return '';
       }
 
       try {
@@ -392,86 +411,84 @@
         return await blobToDataURL(await res.blob());
       } catch (err) {
         this.lastError = String(err.message || err);
-        return "";
+        return '';
       }
     }
 
     async projectThumbToDataUrl(args) {
-      this.lastError = "";
+      this.lastError = '';
       const id = parseProjectId(args.ID);
-      if (!id) return "";
+      if (!id) return '';
 
       try {
         const res = await this.request(`${THUMB_CDN}/${id}_480x360.png`);
         return await blobToDataURL(await res.blob());
       } catch (err) {
         this.lastError = String(err.message || err);
-        return "";
+        return '';
       }
     }
 
     async getUserProperty(args) {
-      this.lastError = "";
-      const user = String(args.USER || "").trim();
-      if (!user) return "";
-      const data = await this.fetchJson(
-        `${API_BASE}/users/${encodeURIComponent(user)}`
-      );
-      if (!data) return "";
+      this.lastError = '';
+      const user = String(args.USER || '').trim();
+      if (!user) return '';
+
+      const data = await this.fetchJson(`${API_BASE}/users/${encodeURIComponent(user)}`);
+      if (!data) return '';
 
       switch (String(args.PROP)) {
-        case "id":
-          return data.id ?? "";
-        case "username":
-          return data.username ?? "";
-        case "bio":
-          return data.profile?.bio ?? "";
-        case "status":
-          return data.profile?.status ?? "";
-        case "country":
-          return data.profile?.country ?? "";
-        case "joined":
-          return data.history?.joined ?? "";
-        case "scratchteam":
+        case 'id':
+          return data.id ?? '';
+        case 'username':
+          return data.username ?? '';
+        case 'bio':
+          return data.profile?.bio ?? '';
+        case 'status':
+          return data.profile?.status ?? '';
+        case 'country':
+          return data.profile?.country ?? '';
+        case 'joined':
+          return data.history?.joined ?? '';
+        case 'scratchteam':
           return Boolean(data.scratchteam);
         default:
-          return "";
+          return '';
       }
     }
 
     async getUserProjectsJson(args) {
-      this.lastError = "";
-      const user = String(args.USER || "").trim();
+      this.lastError = '';
+      const user = String(args.USER || '').trim();
       const limit = Math.max(1, Math.min(40, Number(args.LIMIT) || 10));
-      if (!user) return "[]";
+      if (!user) return '[]';
 
       const list = await this.fetchJson(
         `${API_BASE}/users/${encodeURIComponent(user)}/projects?limit=${limit}`
       );
-      if (!Array.isArray(list)) return "[]";
+      if (!Array.isArray(list)) return '[]';
       return JSON.stringify(list.map((p) => String(p.id)));
     }
 
     async searchProjectsJson(args) {
-      this.lastError = "";
-      const query = String(args.QUERY || "").trim();
+      this.lastError = '';
+      const query = String(args.QUERY || '').trim();
       const limit = Math.max(1, Math.min(40, Number(args.LIMIT) || 10));
-      if (!query) return "[]";
+      if (!query) return '[]';
 
       const list = await this.fetchJson(
         `${API_BASE}/search/projects?q=${encodeURIComponent(query)}&limit=${limit}`
       );
-      if (!Array.isArray(list)) return "[]";
+      if (!Array.isArray(list)) return '[]';
       return JSON.stringify(list.map((p) => String(p.id)));
     }
 
     async userExists(args) {
-      this.lastError = "";
-      const user = String(args.USER || "").trim();
+      this.lastError = '';
+      const user = String(args.USER || '').trim();
       if (!user) return false;
-      const data = await this.fetchJson(
-        `${API_BASE}/users/${encodeURIComponent(user)}`
-      );
+
+      const data = await this.fetchJson(`${API_BASE}/users/${encodeURIComponent(user)}`);
       return Boolean(data && data.id);
     }
 
